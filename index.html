@@ -659,11 +659,30 @@
         }
         .btn-draft:hover { border-color: var(--text-main); }
 
-        .btn-pdf {
-            background-color: #bb2d3b;
-            color: #fff;
+        .btn-recap { background:var(--accent); color:#111; }
+        .btn-recap:hover { background:var(--accent-hover); }
+        body:has(#recap[open]) { overflow:hidden; }
+        #recap {
+            margin:auto; width:min(540px, 96vw); max-width:96vw;
+            max-height:94vh; max-height:94dvh; overflow:auto;
+            background:#fff; color:#171717; border:0; border-radius:12px;
+            overscroll-behavior:contain;
         }
-        .btn-pdf:hover { background-color: #a52834; }
+        #recap::backdrop { background:rgba(0,0,0,.8); }
+        #recap [hidden] { display:none; }
+        .recap-controls {
+            display:flex; gap:6px; padding:10px; align-items:center;
+            position:sticky; top:0; background:#262626;
+        }
+        .recap-controls .btn {
+            flex:1; width:auto; padding:12px 4px; text-decoration:none;
+            text-align:center; font:600 14px Arial,sans-serif;
+        }
+        #saveImage, #closeRecap { background:#444; color:white; }
+        #recapImage { display:block; width:100%; height:auto; -webkit-touch-callout:default; }
+        #recapText { padding:18px; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.55; }
+        #recapHint:not(:empty) { padding:10px; font-size:13px; text-align:center; }
+        #multiDescription { width:100%; margin-bottom:14px; }
 
         .btn-copy {
             background-color: var(--accent);
@@ -886,9 +905,7 @@
                 text-align: center;
             }
 
-            .btn-copy {
-                grid-column: span 2;
-            }
+
 
             .modal-box {
                 max-width: 100%;
@@ -1142,6 +1159,7 @@
 
             <section>
                 <div class="section-title">ESTIMATION RAPIDE (INDICATIVE)</div>
+                <input type="text" id="multiDescription" maxlength="240" aria-label="Travaux prévus" placeholder="Travaux prévus (ex. ménage, vitres…)">
                 <div class="estimation-box">
                     <div class="est-row">
                         <span>Durée estimée de l'intervention (heures)</span>
@@ -1178,10 +1196,21 @@
         <div class="footer-actions">
             <button class="btn btn-reset" onclick="resetForm()">Réinitialiser</button>
             <button class="btn btn-draft" onclick="saveDraft()">💾 Brouillon</button>
-            <button class="btn btn-pdf" onclick="generatePDF()">📄 Créer PDF</button>
+            <button class="btn btn-recap" onclick="showEstimate()">Voir le récap</button>
             <button class="btn btn-copy" onclick="copyToClipboard()">Copier</button>
         </div>
     </footer>
+
+    <dialog id="recap" aria-label="Récapitulatif client">
+        <div class="recap-controls">
+            <button id="closeRecap" class="btn" onclick="this.closest('dialog').close()">Retour</button>
+            <a id="saveImage" class="btn" download="Estimation-PACS.png" hidden>Enregistrer</a>
+            <button id="shareImage" class="btn btn-recap" hidden>Partager</button>
+        </div>
+        <img id="recapImage" alt="Estimation détaillée" aria-describedby="recapText" hidden>
+        <div id="recapText"></div>
+        <p id="recapHint" role="status"></p>
+    </dialog>
 
     <!-- Modale km manuel -->
     <div class="modal-overlay" id="modalOverlay">
@@ -1493,6 +1522,7 @@
             checkbox.style.borderColor = "var(--border-color)";
             checkbox.innerHTML = "";
 
+            document.getElementById('multiDescription').value = '';
             document.getElementById('multiHours').value = 1;
             document.getElementById('multiRate').value = 25;
 
@@ -1542,7 +1572,7 @@
             } else {
                 const hours = document.getElementById('multiHours').value;
                 const rate = document.getElementById('multiRate').value;
-                text += `📦 Prestation : Multiservices\n`;
+                text += `📦 Prestation : ${document.getElementById('multiDescription').value.trim() || 'Multiservices'}\n`;
                 text += `⏱️ Estimation : ${hours}h à ${rate}€/h\n`;
             }
 
@@ -1606,6 +1636,7 @@
                 lavageExtSelected: document.getElementById('option-lavage-ext').classList.contains('selected'),
                 optionsStandards: Array.from(document.querySelectorAll('#options .radio-card')).filter(c => c.getAttribute('data-price')).map(c => c.classList.contains('selected')),
                 seatsCount: seatsCount,
+                multiDescription: document.getElementById('multiDescription').value,
                 multiHours: document.getElementById('multiHours').value,
                 multiRate: document.getElementById('multiRate').value
             };
@@ -1665,6 +1696,7 @@
             manualKmValue = draft.manualKmValue;
             document.getElementById('multiTravel').value = travelPrice;
 
+            document.getElementById('multiDescription').value = draft.multiDescription || '';
             switchTab(draft.tab);
 
             if (draft.tab === 'auto') {
@@ -1715,136 +1747,183 @@
             }
         }
 
-        // ===== GENERATION PDF =====
-        // A4 en points. Les chaînes hexadécimales gardent le flux PDF en ASCII
-        // pour que les longueurs et les positions xref correspondent aux octets.
-        function createEstimatePdf(lines) {
-            const special = { '€':128, 'Œ':140, 'œ':156, '’':146, '‘':145, '–':150, '—':151, '…':133, 'Ÿ':159 };
-            function encode(value) {
-                return Array.from(value.normalize('NFC').replace(/\s+/gu, ' '), char => {
-                    const code = char.codePointAt(0);
-                    const byte = special[char] ?? (code <= 255 ? code : 63);
-                    return byte.toString(16).padStart(2, '0');
-                }).join('');
+        // Le récapitulatif reprend les tarifs du formulaire et le tableau des forfaits.
+        function clientEstimate() {
+            const value = id => document.getElementById(id).value.trim();
+            const price = n => Number(n).toLocaleString('fr-FR', {style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:2});
+            const auto = currentTab === 'auto';
+            const details = [
+                [value('clientFirstName'), value('clientLastName')].filter(Boolean).join(' '),
+                [value('cityInput'), auto && value('clientPlate').toUpperCase()].filter(Boolean).join('  ·  ')
+            ].filter(Boolean);
+            const included = [], rows = [];
+            if (auto) {
+                if (selectedForfaitName) {
+                    rows.push(['Forfait ' + selectedForfaitName, price(selectedForfaitPrice)]);
+                    for (const tr of document.querySelectorAll('#detailsTable tbody tr')) {
+                        if (tr.querySelector('.cell-' + selectedForfaitName + '.check')) {
+                            included.push(tr.cells[0].textContent.trim());
+                        }
+                    }
+                }
+                if (selectedForfaitName || selectedVehiclePrice) {
+                    rows.push([selectedVehicleName, selectedVehiclePrice ? price(selectedVehiclePrice) : 'Inclus']);
+                }
+                if (document.getElementById('option-lavage-ext').classList.contains('selected')) {
+                    rows.push(['Lavage extérieur', price(selectedVehicleName === 'Citadine' ? 35 : 45)]);
+                }
+                document.querySelectorAll('#options .radio-card.selected[data-price]').forEach(card => {
+                    rows.push([card.querySelector('h3').textContent.trim(), price(card.dataset.price)]);
+                });
+                if (seatsCount) rows.push(['Shampoing sièges × ' + seatsCount, price(seatsCount * 15)]);
+            } else {
+                const hours = Number(value('multiHours')), rate = Number(value('multiRate'));
+                rows.push([hours.toLocaleString('fr-FR') + ' h à ' + price(rate) + '/h', price(hours * rate)]);
+                if (value('multiDescription')) included.push(value('multiDescription'));
             }
+            rows.push(['Déplacement', travelPrice ? price(travelPrice) : 'Offert']);
+            return {
+                title: auto ? 'Nettoyage auto' : 'Multiservices',
+                date: new Date().toLocaleDateString('fr-FR'),
+                details, rows, included, total: price(calculateCurrentTotal())
+            };
+        }
 
-            let stream = '';
-            function text(x, y, value, size = 11, bold = false) {
-                stream += `BT /F${bold ? 2 : 1} ${size} Tf ${x} ${y} Td <${encode(value)}> Tj ET\n`;
+        // Deux passes pour mesurer les retours à la ligne avant de dessiner le PNG.
+        function estimateCanvas(data) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const ink = '#171717', orange = '#f5a623';
+            const font = (size, weight) => { ctx.font = weight + ' ' + size + 'px Arial, sans-serif'; };
+            const ops = [];
+            function label(str, x, y, size, weight = 400, color = ink, align = 'left') {
+                ops.push(() => {
+                    font(size, weight);
+                    ctx.fillStyle = color;
+                    ctx.textAlign = align;
+                    ctx.fillText(str, x, y);
+                });
             }
-            function rule(y) {
-                stream += `0.75 G 40 ${y} m 555 ${y} l S\n`;
+            function box(x, y, width, height, color) {
+                ops.push(() => {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(x, y, width, height);
+                });
             }
-            text(40, 785, 'PYRÉNÉES AUTO CLEAN', 16, true);
-            text(40, 765, 'Tél. 06.45.90.62.66', 10);
-            text(40, 750, 'contact.pyreneesautoclean@gmail.com', 10);
-            text(398, 785, 'DEVIS ESTIMATIF', 16, true);
-            text(398, 765, 'Date : ' + new Date().toLocaleDateString('fr-FR'));
-            rule(731);
-            let y = 704;
-            function paragraph(value, limit) {
-                const parts = value.trim().split(/\s+/u);
+            let y = 172;
+            function paragraph(str, x, width, size = 19) {
+                font(size, 400);
                 let line = '';
-                for (let word of parts) {
-                    if (line && line.length + word.length + 1 > limit) {
-                        text(40, y, line);
-                        y -= 16;
-                        line = '';
-                    }
-                    while (word.length > limit) {
-                        text(40, y, word.slice(0, limit));
-                        y -= 16;
-                        word = word.slice(limit);
-                    }
-                    line += (line ? ' ' : '') + word;
+                function flush() {
+                    label(line, x, y, size);
+                    y += size + 6;
+                    line = '';
                 }
-                text(40, y, line);
-                y -= 20;
+                for (const word of str.split(/\s+/)) {
+                    if (line && ctx.measureText(line + ' ' + word).width > width) flush();
+                    if (line) line += ' ';
+                    for (const c of word) {
+                        if (ctx.measureText(line + c).width > width) flush();
+                        line += c;
+                    }
+                }
+                if (line) flush();
             }
-            for (const field of lines.client) paragraph(field, 46);
-            y -= 16;
-            text(40, y, 'Désignation des prestations', 11, true);
-            text(455, y, 'Montant', 11, true);
-            rule(y - 10);
-            y -= 31;
-            for (const [label, amount] of lines.items) {
-                text(455, y, amount);
-                paragraph(label, 60);
-                rule(y + 9);
-                y -= 10;
+            box(0, 0, 540, 138, ink);
+            label('PYRÉNÉES AUTO CLEAN & SERVICES', 26, 35, 17, 700, orange);
+            label(data.date, 514, 35, 16, 400, '#ffffff', 'right');
+            label(data.title, 26, 80, 26, 700, '#ffffff');
+            label('Total estimé', 26, 111, 19, 400, '#ffffff');
+            label(data.total, 514, 103, 38, 700, orange, 'right');
+            box(0, 138, 540, 4, orange);
+            for (const line of data.details) paragraph(line, 26, 488);
+            if (data.details.length) y += 14;
+            for (const [name, amount] of data.rows) {
+                label(amount, 514, y, 20, 700, ink, 'right');
+                paragraph(name, 26, 350, 20);
+                box(26, y - 14, 488, 1, '#dedede');
+                y += 14;
             }
-            if (y < 132) throw new Error('Données trop longues pour une page');
-            text(310, y - 10, 'TOTAL ESTIMÉ : ' + lines.total, 14, true);
-            rule(102);
-            text(40, 82, 'EI — SIRET : 106 096 548 00016 — TVA non applicable, art. 293 B du CGI', 9);
-            text(40, 66, 'Ce document est une estimation générée par simulateur et ne constitue pas un devis final valant contrat ferme.', 9);
-
-            const objects = [
-                '<< /Type /Catalog /Pages 2 0 R >>',
-                '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
-                '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-                '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-                `<< /Length ${stream.length} >>\nstream\n${stream}endstream`
-            ];
-            let pdf = '%PDF-1.4\n';
-            let index = '0000000000 65535 f \n';
-            objects.forEach((object, i) => {
-                index += String(pdf.length).padStart(10, '0') + ' 00000 n \n';
-                pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
-            });
-            const count = objects.length + 1;
-            const offset = pdf.length;
-            pdf += `xref\n0 ${count}\n${index}trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`;
-            return new Blob([pdf], { type: 'application/pdf' });
+            if (data.included.length) {
+                y += 7;
+                label('Prestations incluses', 26, y, 22, 700);
+                y += 34;
+                for (const item of data.included) {
+                    box(27, y - 12, 8, 8, orange);
+                    paragraph(item, 48, 466);
+                    y += 7;
+                }
+            }
+            y += 5;
+            box(0, y, 540, 78, '#f4f4f4');
+            label('06 45 90 62 66', 26, y + 29, 19, 700);
+            label('Estimation indicative', 514, y + 29, 16, 400, ink, 'right');
+            label('contact.pyreneesautoclean@gmail.com', 26, y + 56, 16);
+            const height = y + 78;
+            if (height > 4096) throw new Error('Récapitulatif trop long');
+            const scale = height > 2048 ? 1 : 2;
+            canvas.width = 540 * scale;
+            canvas.height = height * scale;
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, 540, height);
+            ops.forEach(draw => draw());
+            return canvas;
         }
 
-        function generatePDF() {
+        const recap = document.getElementById('recap');
+        const preview = document.getElementById('recapImage');
+        const saveImage = document.getElementById('saveImage');
+        const shareImage = document.getElementById('shareImage');
+        const recapText = document.getElementById('recapText');
+        const hint = document.getElementById('recapHint');
+        let currentImage;
+
+        function showEstimate() {
+            const data = clientEstimate();
+            recapText.textContent = ['Pyrénées Auto Clean & Services', data.date, data.title,
+                'Total estimé • ' + data.total, ...data.details, '',
+                ...data.rows.map(row => row.join(' — ')), '',
+                ...data.included.map(item => '• ' + item), '', '06 45 90 62 66'].join('\n');
+            recapText.hidden = false;
+            preview.hidden = shareImage.hidden = saveImage.hidden = true;
+            hint.textContent = '';
+            recap.showModal();
+            recap.scrollTop = 0;
             try {
-                const value = id => document.getElementById(id).value.trim();
-                const first = value('clientFirstName') || 'Client';
-                const last = value('clientLastName') || 'Anonyme';
-                const plate = value('clientPlate').toUpperCase();
-                const client = ['Client : ' + first + ' ' + last];
-                if (plate) client.push('Immatriculation : ' + plate);
-                client.push("Lieu d’intervention / Déplacement : " + (value('cityInput') || 'Non renseigné'));
-
-                const money = n => Number(n).toFixed(2).replace('.', ',') + ' €';
-                const items = [];
-                if (currentTab === 'auto') {
-                    if (selectedForfaitName) items.push(['Forfait Nettoyage Habitacle — ' + selectedForfaitName, money(selectedForfaitPrice)]);
-                    if (selectedVehiclePrice || selectedForfaitName) {
-                        items.push(['Catégorie véhicule : ' + selectedVehicleName, selectedVehiclePrice ? money(selectedVehiclePrice) : 'Inclus']);
-                    }
-                    if (document.getElementById('option-lavage-ext').classList.contains('selected')) {
-                        items.push(['Lavage extérieur du véhicule', money(selectedVehicleName === 'Citadine' ? 35 : 45)]);
-                    }
-                    document.querySelectorAll('#options .radio-card.selected[data-price]').forEach(card => {
-                        items.push([card.querySelector('h3').textContent.trim(), money(card.dataset.price)]);
-                    });
-                    if (seatsCount) items.push(['Shampoing injection-extraction siège(s) (×' + seatsCount + ')', money(seatsCount * 15)]);
-                } else {
-                    const hours = parseFloat(value('multiHours')) || 0;
-                    const rate = parseFloat(value('multiRate')) || 0;
-                    items.push([`Prestations Multiservices (${hours} h à ${money(rate)}/h)`, money(hours * rate)]);
+                const url = estimateCanvas(data).toDataURL('image/png');
+                if (!url.startsWith('data:image/png;base64,')) throw new Error('PNG indisponible');
+                preview.src = saveImage.href = url;
+                preview.hidden = saveImage.hidden = false;
+                recapText.hidden = true;
+                hint.textContent = 'Appui long sur l’image pour l’enregistrer ou la partager.';
+                if (navigator.share && navigator.canShare && window.File) {
+                    const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+                    currentImage = new File([bytes], saveImage.download, {type:'image/png'});
+                    shareImage.hidden = !navigator.canShare({files:[currentImage]});
                 }
-                items.push(['Frais de déplacement', travelPrice ? money(travelPrice) : 'Offerts']);
-                const blob = createEstimatePdf({client, items, total: money(calculateCurrentTotal())});
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.download = `Devis_Estimatif_${last}_${first}.pdf`.replace(/[\\/:*?"<>|]/g, '_');
-                link.target = '_blank';
-                link.rel = 'noopener';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
-                showToast('PDF créé');
             } catch (error) {
-                console.error(error);
-                showToast('Échec du PDF. Vérifie la longueur des champs client.');
+                console.warn(error);
             }
         }
+        preview.onerror = () => {
+            preview.hidden = saveImage.hidden = shareImage.hidden = true;
+            recapText.hidden = false;
+            hint.textContent = '';
+        };
+        shareImage.onclick = async () => {
+            try {
+                await navigator.share({files:[currentImage]});
+            } catch (error) {
+                if (error.name !== 'AbortError') hint.textContent = 'Partage indisponible. Enregistre l’image ou fais un appui long dessus.';
+            }
+        };
+        recap.onclose = () => {
+            currentImage = null;
+            preview.removeAttribute('src');
+            saveImage.removeAttribute('href');
+            recapText.textContent = '';
+        };
     </script>
 </body>
 </html>
