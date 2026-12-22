@@ -1,0 +1,61 @@
+body{--text-muted:#aaa;color-scheme:dark;--soft:#292217}
+body.light{--bg-body:#f5f4f1;--bg-panel:#fff;--bg-input:#fafafa;--text-main:#181818;--text-muted:#605d58;--border-color:#d6d3ce;--accent:#9a5000;--soft:#fff2df;color-scheme:light}
+header{background:#101010;color:white;padding:12px max(16px,calc((100vw - 1160px)/2));flex-wrap:nowrap}
+.logo-area h1{max-width:none}.logo-area small{display:block;color:#ffb13b;letter-spacing:1.6px;font-size:10px;margin-top:6px}
+.tools,.chips,.channels,.saving,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools{flex-wrap:nowrap}.tools svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tools button,#up,.chips button,.services button,.channels button,.bar button,.city-suggestion-item{border:1px solid var(--border-color);border-radius:9px;min-height:40px;padding:9px 13px;background:var(--bg-input);color:var(--text-main);font-size:13px;font-weight:600;cursor:pointer}
+.tools button{color:#fff;background:#222;border-color:#404040;padding:10px;display:grid;place-items:center}
+.formGrid,.services{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.formGrid>*{min-width:0}
+.formGrid input,.panel input,.panel select,textarea,#manualKmInput{font-size:16px;background:var(--bg-input);border:1px solid var(--border-color);color:var(--text-main);width:100%;min-width:0;max-width:100%;border-radius:8px;padding:12px;min-height:46px}
+label,.note,.panel label,#compare small,.fold small{font-size:13px;color:var(--text-muted);line-height:1.5;font-weight:400}
+label input,textarea{display:block;margin-top:6px}
+.fold{border:1px solid var(--border-color);border-radius:10px;background:var(--bg-panel);margin:14px 0 24px;padding:14px}
+summary{cursor:pointer;font-size:14px;font-weight:600;line-height:1.6}
+summary small{float:right}summary+.formGrid{margin-top:14px}
+#favorites{margin:12px 0 5px}
+.chips button{font-size:12px;padding:8px 11px;min-height:37px}
+.chips button[aria-pressed=true],.services button[aria-pressed=true],#compare button[aria-pressed=true],.chips button:hover,.services button:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.services button{padding:15px;text-align:left;background:var(--bg-panel)}
+.city-suggestion-item{display:block;text-align:left;width:100%}.city-suggestion-item:hover{background:var(--soft)}
+.panel,#compare button{border-color:var(--border-color);background:var(--bg-panel);color:var(--text-main)}
+#warning:empty{display:none}#warning,#feedback,#sendInfo{color:var(--accent);font-size:14px;line-height:1.5}
+.saving,.bar{justify-content:space-between}
+.saving{padding:12px;background:var(--soft);color:var(--accent);font-size:14px}
+#up{position:fixed;right:12px;bottom:calc(120px + env(safe-area-inset-bottom));box-shadow:0 3px 14px #0003;font-size:21px;z-index:90}
+.sheet{margin:auto;width:min(560px,96vw);max-height:92dvh;background:var(--bg-body);color:var(--text-main);border-radius:14px;border:1px solid var(--border-color);overscroll-behavior:contain}
+.sheet::backdrop{background:#000b}.bar,#saveSet{position:sticky;z-index:1}.bar{top:0;padding:12px 18px;background:var(--bg-panel);border-bottom:1px solid var(--border-color)}
+.inner{display:grid;gap:14px;padding:18px;grid-template-columns:minmax(0,1fr)}
+#fields .fold{margin:0 0 10px}.channels button{flex:1}
+.booking,.btn-recap,.modal-btn-confirm,#toast{background:#f5a623;color:#101010;border:0;cursor:pointer}
+#saveSet{bottom:0;width:100%;border-radius:0;padding:17px}
+#send{width:calc(100% - 20px)}
+.btn-reset,.btn-copy,.modal-btn-cancel{background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-color)}
+.btn-copy:hover{color:black}.counter-btn:disabled{opacity:.35;cursor:default}
+body:has(dialog[open]){overflow:hidden}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:850px){main>.formGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.services{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){
+ .formGrid{gap:9px}.formGrid input{padding:11px 8px}.fold{padding:12px}
+ .tools{gap:6px}.tools button{padding:9px}
+ .chips{gap:6px}.chips button{padding:8px 9px}
+ #up{bottom:calc(182px + env(safe-area-inset-bottom))}
+ .total-amount{font-size:22px}.channels button{padding:10px 6px}
+ .footer-actions .btn{min-height:42px}
+ .city-suggestions{top:58px}.panel{gap:12px}
+ .services button{padding:12px}
+ #options .radio-card:last-child{flex-wrap:wrap;gap:9px}
+ #options .radio-card:last-child .card-price{margin-left:auto}
+}
+@media(max-width:380px){.logo-area h1{max-width:88px}.formGrid{grid-template-columns:1fr}summary small{display:block;float:none}}
+@media(max-width:640px){
+ .formGrid input[type=text]{min-width:0;padding:12px 9px}
+ .fold summary{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ .fold summary::after{content:'+';font-size:19px;color:var(--accent)}
+ .fold[open]>summary::after{content:'−'}
+ .fold summary small{margin-left:auto;font-size:11px}
+ .formGrid label{overflow-wrap:anywhere}
+ #up{bottom:calc(190px + env(safe-area-inset-bottom))}
+}
+@media(min-width:641px) and (max-width:820px){footer{padding:14px}.footer-actions .btn{padding:12px 9px}.total-amount{font-size:20px}}
