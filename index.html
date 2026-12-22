@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Pyrénées Auto Clean - Simulateur</title>
     <link rel="preload" href="assets/montserrat-400.woff" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="assets/montserrat-700.woff" as="font" type="font/woff" crossorigin>
@@ -66,82 +66,6 @@
 
         #brandLogo { display:block; width:90px; height:auto; }
         .logo-area h1 { font-size:18px; font-weight:700; }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .drafts-btn {
-            background: none;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            padding: 8px 15px;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .drafts-btn:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        /* DRAFTS DROPDOWN */
-        .drafts-menu {
-            display: none;
-            position: absolute;
-            top: 100%;
-            right: 30px;
-            background-color: var(--bg-panel);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            width: 250px;
-            max-height: 300px;
-            overflow-y: auto;
-            z-index: 1000;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-        }
-
-        .drafts-menu.show {
-            display: block;
-        }
-
-        .draft-item {
-            padding: 12px 15px;
-            border-bottom: 1px solid var(--border-color);
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .draft-item:hover {
-            background-color: #222;
-        }
-
-        .draft-item:last-child {
-            border-bottom: none;
-        }
-
-        .draft-info strong {
-            display: block;
-            font-size: 13px;
-        }
-
-        .draft-info span {
-            font-size: 11px;
-            color: var(--text-muted);
-        }
-
-        .draft-delete {
-            color: #ff4444;
-            font-size: 16px;
-            cursor: pointer;
-            padding: 5px;
-        }
 
         /* MAIN CONTAINER */
         main {
@@ -654,12 +578,6 @@
             color: var(--text-main);
         }
 
-        .btn-draft {
-            background-color: #2a2a2a;
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-        }
-        .btn-draft:hover { border-color: var(--text-main); }
 
         .btn-recap { background:var(--accent); color:#111; }
         .btn-recap:hover { background:var(--accent-hover); }
@@ -794,15 +712,6 @@
             .logo-area { gap:10px; }
             .logo-area h1 { font-size:clamp(12px,3.7vw,14px); max-width:clamp(82px,26vw,110px); }
 
-            .drafts-btn { font-size: 11px; padding: 7px 12px; }
-
-            .drafts-menu {
-                top: 100%;
-                right: 15px;
-                width: calc(100vw - 30px);
-                max-width: 320px;
-            }
-
             main {
                 padding: 20px 15px;
                 padding-bottom: 210px;
@@ -913,8 +822,37 @@
                 max-width: 100%;
             }
         }
-    </style>
-</head>
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devis PACS">
+<meta name="theme-color" content="#101010">
+<style>
+.pict{vertical-align:middle;color:var(--accent);margin-right:6px}
+.panel{background:var(--bg-panel);border:1px solid #383838;border-radius:12px;padding:18px}
+.panel{display:grid;gap:15px;margin-bottom:20px}
+.panel label,.note{font-size:13px;color:#c5c5c5;line-height:1.55}
+.panel input,.panel select{background:#222;border:1px solid #444;border-radius:7px;color:white;width:100%;padding:12px;font:inherit;font-size:16px;min-width:0;margin:0}
+.panel input:focus,.panel select:focus{outline:1px solid var(--accent)}
+.pair,.line{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.line{font-size:14px;padding:10px 0;border-bottom:1px solid #333;overflow-wrap:anywhere}
+.line b{white-space:nowrap}.line:last-child,.hot,#trip{color:var(--accent)}
+.pair>*{flex:1;min-width:0}.pair select{max-width:70px}
+#compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#compare button{font:inherit;font-size:13px;text-align:left;background:#1b1b1b;color:white;border:1px solid #404040;border-radius:9px;padding:12px;cursor:pointer}
+#compare b{display:block;color:var(--accent);font-size:19px;margin-top:5px}
+#compare button[aria-pressed=true]{border-color:var(--accent);background:#292217}
+#compare small{grid-column:1/-1;color:#ccc}
+#trip{display:block;font-size:13px;padding-top:8px}
+.booking{display:block;text-decoration:none;text-align:center;padding:13px;background:var(--accent);color:#121212;border-radius:8px;font-weight:bold;font-size:14px}
+#recap .booking{margin:10px}
+[hidden]{display:none!important}
+footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+main{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
+@media(max-width:760px){input{font-size:16px!important}.panel{padding:13px}.panel button{width:auto}.total-block{flex-direction:row;justify-content:space-between}.logo-area h1{font-size:14px}}
+@media(max-width:768px){.footer-actions .btn-recap{grid-column:1/-1;grid-row:1}}
+</style></head>
 <body>
 
     <div id="toast">Action effectuée avec succès !</div>
@@ -924,17 +862,9 @@
             <img id="brandLogo" src="assets/pacs.png" width="384" height="422" alt="Pyrénées Auto Clean &amp; Services" fetchpriority="high">
             <h1>Simulateur de devis</h1>
         </div>
-        <div class="header-actions">
-            <button class="drafts-btn" onclick="toggleDraftsMenu()">Brouillons (<span id="draft-count">0</span>)</button>
-        </div>
-
-        <div class="drafts-menu" id="draftsMenu">
-            <!-- Liste des brouillons générée en JS -->
-        </div>
     </header>
 
     <main>
-        <!-- INFOS CLIENT COMMUNES -->
         <div class="input-row">
             <div class="input-group">
                 <input type="text" id="clientFirstName" placeholder="Prénom du client">
@@ -945,7 +875,7 @@
         </div>
         <div class="input-row">
             <div class="input-group">
-                <input type="text" id="clientPlate" placeholder="PLAQUE D'IMMATRICULATION (EX : AB-123-CD)">
+                <input type="text" id="clientPlate" placeholder="Plaque (ex. AB-123-CD)">
             </div>
         </div>
 
@@ -959,11 +889,11 @@
         <section>
             <div class="section-title">DÉPLACEMENT</div>
             <div class="deplacement-box">
-                <input type="text" id="cityInput" placeholder="Tape la ville du client (Ex: Luchon, Cierp-Gaud, Marignac...)" autocomplete="off" oninput="updateCityPrice()" onfocus="updateCityPrice()">
+                <input type="text" id="cityInput" placeholder="Commune (ex. Luchon)" autocomplete="off" oninput="updateCityPrice()" >
                 <div class="city-suggestions" id="citySuggestions"></div>
-                <div class="deplacement-links">
-                    <a href="#" onclick="manualKmPrompt(event)">Ville absente ou supérieure à 30km ? Saisir les km à la main</a><br><br>
-                    Calcul automatique jusqu'à 30km autour de Bagnères-de-Luchon / Moustajon.
+                <span id="trip"></span><div class="deplacement-links">
+                    <a href="#" onclick="manualKmPrompt(event)">Saisir une distance manuellement</a><br><br>
+                    Barème par commune ou 1,20 €/km depuis Moustajon, arrondi à l’euro.
                 </div>
             </div>
         </section>
@@ -975,21 +905,21 @@
                 <div class="card-list" id="forfaits">
                     <div class="radio-card selectable" data-price="65" id="card-Essentiel" onclick="selectForfait('Essentiel', 65)">
                         <div class="card-info">
-                            <h3>🧼 L'Essentiel</h3>
+                            <h3><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 3l2 7 7 2-7 2-2 7-2-7-6-2 6-2z M19 2v5m-2-2h4"/></svg> L'Essentiel</h3>
                             <p>Entretien & Coup de propre. Idéal pour un nettoyage régulier.</p>
                         </div>
                         <div class="card-price">65€ <div class="radio-circle"></div></div>
                     </div>
                     <div class="radio-card selectable" data-price="130" id="card-Premium" onclick="selectForfait('Premium', 130)">
                         <div class="card-info">
-                            <h3>💎 Le Premium</h3>
+                            <h3><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9l5-6h10l5 6-10 12z M2 9h20M8 9l4 12 4-12-4-6z"/></svg> Le Premium</h3>
                             <p>Remise à neuf & Shampoing complet. Parfait pour les gros décrassages.</p>
                         </div>
                         <div class="card-price">130€ <div class="radio-circle"></div></div>
                     </div>
                 </div>
 
-                <div class="toggle-details" onclick="toggleTable()" id="toggleTableBtn">Masquer le détail complet ^</div>
+                <div id="compare"></div><div class="toggle-details" onclick="toggleTable()" id="toggleTableBtn">Masquer le détail complet ^</div>
 
                 <div class="table-scroll">
                     <table class="details-table show" id="detailsTable">
@@ -1126,28 +1056,28 @@
                 <div class="section-title">SERVICES PROPOSÉS</div>
                 <div class="card-list">
                     <div class="service-card">
-                        <div class="service-icon">🛠️</div>
+                        <div class="service-icon"><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 4a6 6 0 0 0-5 8L2 19l3 3 7-7a6 6 0 0 0 8-7l-4 4-4-4z"/></svg></div>
                         <div class="card-info">
                             <h3>Bricolage</h3>
                             <p>Petits travaux et réparations du quotidien.</p>
                         </div>
                     </div>
                     <div class="service-card">
-                        <div class="service-icon">🧹</div>
+                        <div class="service-icon"><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 2L10 12m-5 1 4-3 6 6-3 5H2z M7 21l2-4"/></svg></div>
                         <div class="card-info">
                             <h3>Ménage</h3>
                             <p>Entretien complet de maison, appartement, bureau ou local professionnel.</p>
                         </div>
                     </div>
                     <div class="service-card">
-                        <div class="service-icon">🪑</div>
+                        <div class="service-icon"><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 13V5h12v8M4 10v7h16v-7M6 17v4m12-4v4M4 13h16"/></svg></div>
                         <div class="card-info">
                             <h3>Montage de meubles</h3>
                             <p>Montage rapide et soigné de tous types de meubles.</p>
                         </div>
                     </div>
                     <div class="service-card">
-                        <div class="service-icon">⏱️</div>
+                        <div class="service-icon"><svg aria-hidden="true" class="pict" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 5a8 8 0 1 0 .01 0M12 9v5l3 1M9 2h6"/></svg></div>
                         <div class="card-info">
                             <h3>Autres services</h3>
                             <p>Aide ponctuelle selon les besoins du client.</p>
@@ -1162,11 +1092,11 @@
                 <div class="estimation-box">
                     <div class="est-row">
                         <span>Durée estimée de l'intervention (heures)</span>
-                        <input type="number" id="multiHours" value="1" min="1" oninput="updateTotal()">
+                        <input type="number" id="multiHours" value="1" min="0" step="0.01" oninput="updateTotal()">
                     </div>
                     <div class="est-row">
                         <span>Taux horaire (€/h)</span>
-                        <input type="number" id="multiRate" value="25" min="0" oninput="updateTotal()">
+                        <input type="number" id="multiRate" value="25" min="0" step="0.01" oninput="updateTotal()">
                     </div>
                     <div class="est-row">
                         <span>Frais de déplacement</span>
@@ -1180,12 +1110,16 @@
                         <span class="est-total-price" id="multiTotalPrice">25 €</span>
                     </div>
 
-                    <p class="est-disclaimer">Cette estimation serves uniquement de repère pour toi au téléphone. Le flyer annonce un <strong>devis gratuit</strong> pour le multiservice : à confirmer avec le client une fois la nature exacte des travaux connue.</p>
+                    <p class="est-disclaimer">Estimation indicative à confirmer avec le client après examen des travaux.</p>
                 </div>
             </section>
         </div>
 
-    </main>
+    <section class="panel">
+<label>Remise sur les prestations, hors déplacement</label>
+<div class="pair"><input type="number" min="0" step=".01" id="discount" inputmode="decimal" aria-label="Remise" placeholder="0"><select id="unit" aria-label="Type de remise"><option>€</option><option>%</option></select></div>
+</section>
+<section class="panel"><strong>Détail de l’estimation</strong><div id="summary"></div><a class="booking" target="_blank" rel="noopener noreferrer" href="https://bartyapp.fr/profil/pyrenees-auto-clean-services">Réserver sur Barty ↗</a><span class="note" id="offline"></span></section></main>
 
     <footer>
         <div class="total-block">
@@ -1194,7 +1128,6 @@
         </div>
         <div class="footer-actions">
             <button class="btn btn-reset" onclick="resetForm()">Réinitialiser</button>
-            <button class="btn btn-draft" onclick="saveDraft()">💾 Brouillon</button>
             <button class="btn btn-recap" onclick="showEstimate()">Voir le récap</button>
             <button class="btn btn-copy" onclick="copyToClipboard()">Copier</button>
         </div>
@@ -1208,7 +1141,7 @@
         </div>
         <img id="recapImage" alt="Estimation détaillée" aria-describedby="recapText" hidden>
         <div id="recapText"></div>
-        <p id="recapHint" role="status"></p>
+        <a class="booking" target="_blank" rel="noopener noreferrer" href="https://bartyapp.fr/profil/pyrenees-auto-clean-services">Réserver sur Barty ↗</a><p id="recapHint" role="status"></p>
     </dialog>
 
     <!-- Modale km manuel -->
@@ -1253,16 +1186,13 @@
         let manualKmValue = 0;
 
         window.onload = function() {
-            loadDraftsList();
+            init();
             updateLavageExtPrice();
             updateTotal();
 
             document.addEventListener('click', function(e) {
                 if (!e.target.closest('.deplacement-box')) {
                     document.getElementById('citySuggestions').classList.remove('show');
-                }
-                if (!e.target.closest('.drafts-btn') && !e.target.closest('.drafts-menu')) {
-                    document.getElementById('draftsMenu').classList.remove('show');
                 }
             });
         };
@@ -1275,7 +1205,9 @@
         }
 
         function switchTab(tab) {
+            if(!busy) readFields();
             currentTab = tab;
+            paintFields();
             document.getElementById('tabBtnAuto').classList.toggle('active', tab === 'auto');
             document.getElementById('tabBtnMulti').classList.toggle('active', tab === 'multi');
             document.getElementById('contentAuto').classList.toggle('hidden-tab', tab !== 'auto');
@@ -1288,25 +1220,20 @@
             const input = inputEl.value;
             const suggBox = document.getElementById('citySuggestions');
 
-            if (cityPrices.hasOwnProperty(input)) {
-                travelPrice = cityPrices[input];
-                isManualKm = false;
-                document.getElementById('multiTravel').value = travelPrice;
-            } else if (input.trim() === "") {
-                travelPrice = 0;
-                isManualKm = false;
-                document.getElementById('multiTravel').value = travelPrice;
-            }
-
+            const exact=Object.keys(cityPrices).find(c=>norm(c)===norm(input));
+            travelPrice=exact?cityPrices[exact]:0;
+            isManualKm=false;
+            manualKmValue=0;
+            $('multiTravel').value=travelPrice;
             suggBox.innerHTML = "";
-            if (input.trim() === "" || cityPrices.hasOwnProperty(input)) {
+            if (input.trim() === "" || exact) {
                 suggBox.classList.remove('show');
                 updateTotal();
                 return;
             }
 
             const matches = Object.keys(cityPrices)
-                .filter(c => c.toLowerCase().includes(input.toLowerCase()))
+                .filter(c => norm(c).includes(norm(input)))
                 .sort();
 
             if (matches.length > 0) {
@@ -1352,7 +1279,8 @@
                 isManualKm = true;
                 manualKmValue = parseFloat(km);
                 travelPrice = Math.round(manualKmValue * 1.2);
-                document.getElementById('cityInput').value = `${manualKmValue} km (Calcul manuel)`;
+                if(!cityName()) $("cityInput").value="";
+                else $('cityInput').value=cityName();
                 document.getElementById('multiTravel').value = travelPrice;
                 updateTotal();
             }
@@ -1445,47 +1373,87 @@
             }
         }
 
-        function toggleDraftsMenu() {
-            document.getElementById('draftsMenu').classList.toggle('show');
-        }
+        const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const num=v=>Math.max(0,Number(v)||0);
+const round=v=>Math.round((v+Number.EPSILON)*100)/100;
+const euro=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
+const duration=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const empty=()=>({discount:'',unit:'€'});
+let states={auto:empty(),multi:empty()},busy=true;
+const cityName=()=>$('cityInput').value.trim();
+const pending=()=>!isManualKm&&!!cityName()&&!Object.keys(cityPrices).some(c=>norm(c)===norm(cityName()));
+const nodes=q=>Array.from(document.querySelectorAll(q));
+const options=()=>nodes('#options .radio-card[data-price],#option-lavage-ext');
+function readFields(){
+ const s=states[currentTab];
+ for(const k of ['discount','unit'])s[k]=$(k).value;
+}
+function paintFields(){
+ const s=states[currentTab];
+ for(const k of ['discount','unit'])$(k).value=s[k];
+}
+function pricing(base=selectedForfaitPrice){
+ const s=states[currentTab];
+ let sum=currentTab==='multi'?round(num($('multiHours').value)*num($('multiRate').value)):
+ base+selectedVehiclePrice+15*seatsCount+options().reduce((a,c)=>a+(c.classList.contains('selected')?(c.id==='option-lavage-ext'?(selectedVehiclePrice?45:35):num(c.dataset.price)):0),0);
+ sum=round(sum);
+ const off=Math.min(sum,round(s.unit==='%'?sum*num(s.discount)/100:num(s.discount)));
+ return {sum,off,total:round(sum-off+travelPrice)};
+}
+function updateTotal(){
+ if(busy)return;
+ readFields();
+ const d=clientEstimate(),s=states[currentTab],p=pricing();
+ const unknown=pending();
+ $('trip').textContent=unknown?'Choisis une commune ou saisis les kilomètres.':isManualKm?manualKmValue+' km · '+euro(travelPrice):cityName()?'Déplacement · '+euro(travelPrice):'Aucun déplacement ajouté';
+ $('totalPrice').textContent=$('multiTotalPrice').textContent=unknown?'À préciser':d.total;
+ $('summary').replaceChildren();
+ for(const [name,value] of [...d.rows,['Total estimé',unknown?'À préciser':d.total]]){
+   const line=document.createElement('div');line.className='line';
+   const label=document.createElement('span'),amount=document.createElement('b');
+   label.textContent=name;amount.textContent=value;line.append(label,amount);$('summary').append(line);
+ }
+ if(d.details.length){const el=document.createElement('p');el.className='note';el.style.overflowWrap='anywhere';el.textContent=d.details.join(' · ');$('summary').prepend(el)}
+ if(currentTab==='auto'){
+   const a=pricing(65).total,b=pricing(130).total;
+   for(const [name,price] of [['Essentiel',a],['Premium',b]]){
+     const btn=$('compare'+name);
+     btn.setAttribute('aria-pressed',selectedForfaitName===name);
+     btn.lastChild.textContent=unknown?'À préciser':euro(price);
+   }
+   $('difference').textContent='Avec les options et la remise actuelles · Écart de '+euro(round(b-a));
+ }
+ $('discount').setCustomValidity(s.unit==='%'&&num(s.discount)>100?'Maximum 100 %':s.unit==='€'&&num(s.discount)>p.sum?'La remise dépasse les prestations.':'');
+}
+function valid(){
+ if(pending()){$('cityInput').focus();showToast('Précise le déplacement');return false}
+ for(const el of nodes('main input[type=number]')){
+   if(el.offsetWidth&&!el.reportValidity())return false;
+ }
+ if(currentTab==='multi'&&(!$('multiHours').value||!$('multiRate').value)){showToast('Complète les heures et le tarif');return false}
+ if(!pricing().sum){showToast('Ajoute une prestation');return false}
+ return true;
+}
+function init(){
+ $('compare').innerHTML='<button id="compareEssentiel">Essentiel<b></b></button><button id="comparePremium">Premium<b></b></button><small id="difference"></small>';
+ for(const name of ['Essentiel','Premium'])$('compare'+name).onclick=()=>$('card-'+name).click();
+ for(const el of nodes('main input:not([oninput]),main select'))el.addEventListener('input',updateTotal);
+ busy=false;
+ if('serviceWorker' in navigator){
+   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+     $('offline').textContent='Disponible hors connexion sur cet appareil. La réservation nécessite Internet.';
+   }).catch(()=>$('offline').textContent='Mode hors connexion indisponible.');
+ }
+}
 
-        function calculateCurrentTotal() {
-            let total = 0;
-            if (currentTab === 'auto') {
-                total += selectedForfaitPrice;
-                total += selectedVehiclePrice;
-                
-                // Calcul des options standards
-                document.querySelectorAll('#options .radio-card.selected').forEach(card => {
-                    if (card.getAttribute('data-price')) {
-                        total += parseFloat(card.getAttribute('data-price'));
-                    }
-                });
-
-                // Prise en compte dynamique de la nouvelle option lavage extérieur
-                const lavageExtCard = document.getElementById('option-lavage-ext');
-                if (lavageExtCard && lavageExtCard.classList.contains('selected')) {
-                    total += (selectedVehicleName === 'Citadine') ? 35 : 45;
-                }
-
-                total += (seatsCount * 15);
-                total += travelPrice;
-            } else {
-                const hours = parseFloat(document.getElementById('multiHours').value) || 0;
-                const rate = parseFloat(document.getElementById('multiRate').value) || 0;
-                const multiTotal = (hours * rate) + travelPrice;
-                document.getElementById('multiTotalPrice').innerText = `${multiTotal} €`;
-                total = multiTotal;
-            }
-            return total;
-        }
-
-        function updateTotal() {
-            const total = calculateCurrentTotal();
-            document.getElementById('totalPrice').innerText = `${total} €`;
-        }
-
-        function resetForm() {
+function resetForm() {
+            if(!confirm('Effacer la simulation en cours ?')) return;
+            busy=true;
+            states={auto:empty(),multi:empty()};
+            paintFields();
+            manualKmValue=0;
+            busy=false;
             document.getElementById('clientFirstName').value = "";
             document.getElementById('clientLastName').value = "";
             document.getElementById('clientPlate').value = "";
@@ -1531,55 +1499,9 @@
         }
 
         function copyToClipboard() {
-            const first = document.getElementById('clientFirstName').value;
-            const last = document.getElementById('clientLastName').value;
-            const plate = document.getElementById('clientPlate').value.toUpperCase();
-            const city = document.getElementById('cityInput').value;
-            const total = calculateCurrentTotal();
-
-            let text = `✨ ESTIMATION DEVIS - PYRÉNÉES AUTO CLEAN ✨\n`;
-            text += `👤 Client : ${first} ${last}\n`;
-            if (plate) text += `🚗 Immatriculation : ${plate}\n`;
-            text += `📍 Lieu : ${city || 'Non renseigné'}\n`;
-            text += `-------------------------------------------\n`;
-
-            if (currentTab === 'auto') {
-                text += `📦 Prestation : Nettoyage Auto\n`;
-                text += `🔹 Forfait : ${selectedForfaitName || 'Aucun'} (${selectedForfaitPrice}€)\n`;
-                text += `🚘 Catégorie : ${selectedVehicleName} (+${selectedVehiclePrice}€)\n`;
-
-                let opts = [];
-                
-                // Vérification spécifique du lavage extérieur
-                const lavageExtCard = document.getElementById('option-lavage-ext');
-                if (lavageExtCard && lavageExtCard.classList.contains('selected')) {
-                    const p = (selectedVehicleName === 'Citadine') ? 35 : 45;
-                    opts.push(`Lavage extérieur (${p}€)`);
-                }
-
-                document.querySelectorAll('#options .radio-card.selected').forEach(card => {
-                    if(card.id === 'option-lavage-ext') return; 
-                    const h3 = card.querySelector('h3').innerText;
-                    if (!h3.includes("siège(s)")) {
-                        opts.push(h3);
-                    }
-                });
-                if (seatsCount > 0) {
-                    opts.push(`Shampoing de ${seatsCount} siège(s) (+${seatsCount * 15}€)`);
-                }
-                if (opts.length > 0) text += `➕ Options : ${opts.join(', ')}\n`;
-            } else {
-                const hours = document.getElementById('multiHours').value;
-                const rate = document.getElementById('multiRate').value;
-                text += `📦 Prestation : ${document.getElementById('multiDescription').value.trim() || 'Multiservices'}\n`;
-                text += `⏱️ Estimation : ${hours}h à ${rate}€/h\n`;
-            }
-
-            text += `🚚 Déplacement : ${travelPrice}€\n`;
-            text += `-------------------------------------------\n`;
-            text += `💰 TOTAL ESTIMÉ : ${total}€\n`;
-            text += `TVA non applicable, art. 293 B du CGI`;
-
+            if(!valid())return;
+            const d=clientEstimate();
+            const text=['Pyrénées Auto Clean & Services',d.date,d.title,...d.details,'',...d.rows.map(r=>r.join(' — ')),'Total estimé • '+d.total,'',...d.included.map(x=>'• '+x),'','Estimation indicative • 06 45 90 62 66','Réserver sur Barty',document.querySelector('.booking').href].join('\n');
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
                     showToast("Résumé copié !");
@@ -1598,155 +1520,14 @@
                 document.body.appendChild(textarea);
                 textarea.focus();
                 textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
+                const copied=document.execCommand('copy');
+                document.body.removeChild(textarea); if(!copied) throw Error();
                 showToast("Résumé copié !");
             } catch (err) {
                 showToast("Erreur lors de la copie");
             }
         }
 
-        // ===== SYSTEME DE BROUILLONS PERSISTANT =====
-        async function getDraftsList() {
-            try {
-                const result = await window.storage.get('drafts');
-                return result ? JSON.parse(result.value) : [];
-            } catch (err) {
-                return [];
-            }
-        }
-
-        async function saveDraft() {
-            const draftData = {
-                id: Date.now(),
-                date: new Date().toLocaleDateString('fr-FR'),
-                tab: currentTab,
-                firstName: document.getElementById('clientFirstName').value,
-                lastName: document.getElementById('clientLastName').value,
-                plate: document.getElementById('clientPlate').value,
-                city: document.getElementById('cityInput').value,
-                travelPrice: travelPrice,
-                isManualKm: isManualKm,
-                manualKmValue: manualKmValue,
-                forfaitPrice: selectedForfaitPrice,
-                forfaitName: selectedForfaitName,
-                vehiclePrice: selectedVehiclePrice,
-                vehicleName: selectedVehicleName,
-                lavageExtSelected: document.getElementById('option-lavage-ext').classList.contains('selected'),
-                optionsStandards: Array.from(document.querySelectorAll('#options .radio-card')).filter(c => c.getAttribute('data-price')).map(c => c.classList.contains('selected')),
-                seatsCount: seatsCount,
-                multiDescription: document.getElementById('multiDescription').value,
-                multiHours: document.getElementById('multiHours').value,
-                multiRate: document.getElementById('multiRate').value
-            };
-
-            try {
-                const drafts = await getDraftsList();
-                drafts.push(draftData);
-                const result = await window.storage.set('drafts', JSON.stringify(drafts));
-                if (!result) throw new Error('Échec de la sauvegarde');
-                renderDraftsList(drafts);
-                showToast("Brouillon sauvegardé !");
-            } catch (err) {
-                showToast("Erreur : brouillon non sauvegardé");
-            }
-        }
-
-        async function loadDraftsList() {
-            const drafts = await getDraftsList();
-            renderDraftsList(drafts);
-        }
-
-        function renderDraftsList(drafts) {
-            document.getElementById('draft-count').innerText = drafts.length;
-            const menu = document.getElementById('draftsMenu');
-            menu.innerHTML = "";
-
-            if (drafts.length === 0) {
-                menu.innerHTML = `<div style="padding:15px; font-size:12px; color:var(--text-muted); text-align:center;">Aucun brouillon</div>`;
-                return;
-            }
-
-            drafts.slice().reverse().forEach(draft => {
-                const item = document.createElement('div');
-                item.className = "draft-item";
-                item.innerHTML = `
-                    <div class="draft-info" onclick="applyDraft(${draft.id})">
-                        <strong>${draft.firstName || 'Client'} ${draft.lastName || 'Sans nom'}</strong>
-                        <span>${draft.date} — ${draft.tab === 'auto' ? 'Auto' : 'Multi'}</span>
-                    </div>
-                    <div class="draft-delete" onclick="deleteDraft(${draft.id}, event)">×</div>
-                `;
-                menu.appendChild(item);
-            });
-        }
-
-        async function applyDraft(id) {
-            const drafts = await getDraftsList();
-            const draft = drafts.find(d => d.id === id);
-            if (!draft) return;
-
-            document.getElementById('clientFirstName').value = draft.firstName;
-            document.getElementById('clientLastName').value = draft.lastName;
-            document.getElementById('clientPlate').value = draft.plate;
-            document.getElementById('cityInput').value = draft.city;
-            travelPrice = draft.travelPrice;
-            isManualKm = draft.isManualKm;
-            manualKmValue = draft.manualKmValue;
-            document.getElementById('multiTravel').value = travelPrice;
-
-            document.getElementById('multiDescription').value = draft.multiDescription || '';
-            switchTab(draft.tab);
-
-            if (draft.tab === 'auto') {
-                if (draft.forfaitName) {
-                    selectForfait(draft.forfaitName, draft.forfaitPrice);
-                }
-
-                selectedVehiclePrice = draft.vehiclePrice;
-                selectedVehicleName = draft.vehicleName;
-                document.querySelectorAll('#vehicles .vehicle-btn').forEach(btn => {
-                    const price = parseFloat(btn.getAttribute('data-price'));
-                    btn.classList.toggle('selected', price === selectedVehiclePrice);
-                });
-
-                // Application de la nouvelle option
-                document.getElementById('option-lavage-ext').classList.toggle('selected', draft.lavageExtSelected || false);
-
-                const stdCards = document.querySelectorAll('#options .radio-card[data-price]');
-                if (draft.optionsStandards) {
-                    draft.optionsStandards.forEach((isSelected, index) => {
-                        if (stdCards[index]) stdCards[index].classList.toggle('selected', isSelected);
-                    });
-                }
-
-                seatsCount = 0;
-                changeSeatsCount(draft.seatsCount || 0);
-            } else {
-                document.getElementById('multiHours').value = draft.multiHours;
-                document.getElementById('multiRate').value = draft.multiRate;
-            }
-
-            updateLavageExtPrice();
-            updateTotal();
-            toggleDraftsMenu();
-            showToast("Brouillon chargé !");
-        }
-
-        async function deleteDraft(id, event) {
-            event.stopPropagation();
-            try {
-                let drafts = await getDraftsList();
-                drafts = drafts.filter(d => d.id !== id);
-                await window.storage.set('drafts', JSON.stringify(drafts));
-                renderDraftsList(drafts);
-                showToast("Brouillon supprimé");
-            } catch (err) {
-                showToast("Erreur lors de la suppression");
-            }
-        }
-
-        // Le récapitulatif reprend les tarifs du formulaire et le tableau des forfaits.
         function clientEstimate() {
             const value = id => document.getElementById(id).value.trim();
             const price = n => Number(n).toLocaleString('fr-FR', {style:'currency', currency:'EUR', minimumFractionDigits:0, maximumFractionDigits:2});
@@ -1765,7 +1546,7 @@
                         }
                     }
                 }
-                if (selectedForfaitName || selectedVehiclePrice) {
+                if (selectedForfaitName || selectedVehiclePrice || seatsCount || $('option-lavage-ext').classList.contains('selected')) {
                     rows.push([selectedVehicleName, selectedVehiclePrice ? price(selectedVehiclePrice) : 'Inclus']);
                 }
                 if (document.getElementById('option-lavage-ext').classList.contains('selected')) {
@@ -1777,14 +1558,18 @@
                 if (seatsCount) rows.push(['Shampoing sièges × ' + seatsCount, price(seatsCount * 15)]);
             } else {
                 const hours = Number(value('multiHours')), rate = Number(value('multiRate'));
-                rows.push([hours.toLocaleString('fr-FR') + ' h à ' + price(rate) + '/h', price(hours * rate)]);
+                rows.push([hours.toLocaleString('fr-FR') + ' h à ' + price(rate) + '/h', price(round(hours * rate))]);
                 if (value('multiDescription')) included.push(value('multiDescription'));
             }
-            rows.push(['Déplacement', travelPrice ? price(travelPrice) : 'Offert']);
+            const p=pricing();
+            if(p.off)rows.push(['Remise'+($('unit').value==='%'?' ('+$('discount').value+' %)':''),'−'+price(p.off)]);
+            rows.push(['Déplacement'+(isManualKm?' · '+manualKmValue+' km':''),pending()?'À préciser':travelPrice?price(travelPrice):'Offert']);
+            const mins=auto ? 0 : Math.round(num(value('multiHours'))*60);
+            if(mins)details.push('Durée estimée · '+duration(mins));
             return {
                 title: auto ? 'Nettoyage auto' : 'Multiservices',
                 date: new Date().toLocaleDateString('fr-FR'),
-                details, rows, included, total: price(calculateCurrentTotal())
+                details, rows, included, total: price(p.total)
             };
         }
 
@@ -1891,6 +1676,7 @@
         const brandLogo = document.getElementById('brandLogo');
         let renderId = 0;
         async function showEstimate() {
+            if(!valid())return;
             const id = ++renderId;
             const data = clientEstimate();
             recapText.textContent = ['Pyrénées Auto Clean & Services', data.date, data.title,
