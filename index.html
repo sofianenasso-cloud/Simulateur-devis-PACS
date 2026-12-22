@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Pyrénées Auto Clean - Simulateur</title>
-    <!-- Librairie pour générer le PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --bg-body: #0d0d0d;
@@ -1198,46 +1196,6 @@
         </div>
     </div>
 
-    <!-- Template PDF positionné hors écran -->
-    <div id="pdf-template" style="position: absolute; left: -9999px; top: 0; background: white; color: black; padding: 40px; width: 700px; font-family: Arial, sans-serif; font-size: 13px; line-height: 1.4;">
-        <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 25px;">
-            <div>
-                <h2 style="margin: 0; font-size: 18px; text-transform: uppercase;">Pyrénées Auto Clean</h2>
-                <p style="margin: 4px 0 0 0; font-size: 11px; color: #333;">Tél : 06.45.90.62.66</p>
-                <p style="margin: 2px 0 0 0; font-size: 11px; color: #333;">Email : contact.pyreneesautoclean@gmail.com</p>
-            </div>
-            <div style="text-align: right;">
-                <h1 style="margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 1px;">DEVIS ESTIMATIF</h1>
-                <p style="margin: 5px 0 0 0; font-size: 11px;" id="pdf-date"></p>
-            </div>
-        </div>
-
-        <div style="margin-bottom: 25px; background: #f4f4f4; padding: 12px; border: 1px solid #ccc;">
-            <p style="margin: 0 0 5px 0;"><strong>Client :</strong> <span id="pdf-client-name"></span></p>
-            <p style="margin: 0 0 5px 0;" id="pdf-plate-row"><strong>Immatriculation :</strong> <span id="pdf-plate"></span></p>
-            <p style="margin: 0;"><strong>Lieu d'intervention / Déplacement :</strong> <span id="pdf-city"></span></p>
-        </div>
-
-        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
-            <thead>
-                <tr style="background-color: #eee;">
-                    <th style="padding: 8px; border: 1px solid #999; text-align: left; font-size: 12px;">Désignation des prestations</th>
-                    <th style="padding: 8px; border: 1px solid #999; text-align: right; font-size: 12px; width: 120px;">Montant</th>
-                </tr>
-            </thead>
-            <tbody id="pdf-details"></tbody>
-        </table>
-
-        <div style="text-align: right; margin-bottom: 50px; font-size: 16px;">
-            <strong>TOTAL ESTIMÉ : <span id="pdf-total"></span></strong>
-        </div>
-
-        <div style="border-top: 1px solid #999; padding-top: 12px; font-size: 9px; color: #444; text-align: center; line-height: 1.4;">
-            EI — SIRET : 106 096 548 00016 — TVA non applicable, art. 293 B du CGI<br>
-            Ce document est une estimation générée par simulateur et ne constitue pas un devis final valant contrat ferme.
-        </div>
-    </div>
-
     <script>
         const cityPrices = {
             "Moustajon": 0, "Bagnères-de-Luchon": 0, "Luchon": 0, "Saint-Aventin": 0, "Trébons-de-Luchon": 0,
@@ -1758,108 +1716,134 @@
         }
 
         // ===== GENERATION PDF =====
-        function generatePDF() {
-            const first = document.getElementById('clientFirstName').value || "Client";
-            const last = document.getElementById('clientLastName').value || "Anonyme";
-            const plate = document.getElementById('clientPlate').value.toUpperCase();
-            const city = document.getElementById('cityInput').value || "Non renseigné";
-            const total = calculateCurrentTotal();
-
-            document.getElementById('pdf-date').innerText = `Date : ${new Date().toLocaleDateString('fr-FR')}`;
-            document.getElementById('pdf-client-name').innerText = `${first} ${last}`;
-            document.getElementById('pdf-city').innerText = city;
-
-            const plateRow = document.getElementById('pdf-plate-row');
-            if (plate) {
-                plateRow.style.display = "block";
-                document.getElementById('pdf-plate').innerText = plate;
-            } else {
-                plateRow.style.display = "none";
+        // A4 en points. Les chaînes hexadécimales gardent le flux PDF en ASCII
+        // pour que les longueurs et les positions xref correspondent aux octets.
+        function createEstimatePdf(lines) {
+            const special = { '€':128, 'Œ':140, 'œ':156, '’':146, '‘':145, '–':150, '—':151, '…':133, 'Ÿ':159 };
+            function encode(value) {
+                return Array.from(value.normalize('NFC').replace(/\s+/gu, ' '), char => {
+                    const code = char.codePointAt(0);
+                    const byte = special[char] ?? (code <= 255 ? code : 63);
+                    return byte.toString(16).padStart(2, '0');
+                }).join('');
             }
 
-            const tbody = document.getElementById('pdf-details');
-            tbody.innerHTML = "";
-
-            if (currentTab === 'auto') {
-                if (selectedForfaitName) {
-                    tbody.innerHTML += `<tr>
-                        <td style="padding: 8px; border: 1px solid #999;">Forfait Nettoyage Habitacle — <strong>${selectedForfaitName}</strong></td>
-                        <td style="padding: 8px; border: 1px solid #999; text-align: right;">${selectedForfaitPrice.toFixed(2)} €</td>
-                    </tr>`;
-                }
-                if (selectedVehiclePrice > 0) {
-                    tbody.innerHTML += `<tr>
-                        <td style="padding: 8px; border: 1px solid #999;">Supplément catégorie véhicule : <strong>${selectedVehicleName}</strong></td>
-                        <td style="padding: 8px; border: 1px solid #999; text-align: right;">${selectedVehiclePrice.toFixed(2)} €</td>
-                    </tr>`;
-                } else if (selectedForfaitName) {
-                    tbody.innerHTML += `<tr>
-                        <td style="padding: 8px; border: 1px solid #999;">Catégorie véhicule : <strong>${selectedVehicleName}</strong></td>
-                        <td style="padding: 8px; border: 1px solid #999; text-align: right;">Inclus</td>
-                    </tr>`;
-                }
-
-                // Ligne PDF pour le Lavage Extérieur
-                const lavageExtCard = document.getElementById('option-lavage-ext');
-                if (lavageExtCard && lavageExtCard.classList.contains('selected')) {
-                    const priceLavage = (selectedVehicleName === 'Citadine') ? 35 : 45;
-                    tbody.innerHTML += `<tr>
-                        <td style="padding: 8px; border: 1px solid #999;">Option : Lavage extérieur du véhicule (${selectedVehicleName})</td>
-                        <td style="padding: 8px; border: 1px solid #999; text-align: right;">${priceLavage.toFixed(2)} €</td>
-                    </tr>`;
-                }
-
-                document.querySelectorAll('#options .radio-card.selected').forEach(card => {
-                    if (card.getAttribute('data-price')) {
-                        const name = card.querySelector('h3').innerText;
-                        const price = parseFloat(card.getAttribute('data-price'));
-                        tbody.innerHTML += `<tr>
-                            <td style="padding: 8px; border: 1px solid #999;">Option : ${name}</td>
-                            <td style="padding: 8px; border: 1px solid #999; text-align: right;">${price.toFixed(2)} €</td>
-                        </tr>`;
+            let stream = '';
+            function text(x, y, value, size = 11, bold = false) {
+                stream += `BT /F${bold ? 2 : 1} ${size} Tf ${x} ${y} Td <${encode(value)}> Tj ET\n`;
+            }
+            function rule(y) {
+                stream += `0.75 G 40 ${y} m 555 ${y} l S\n`;
+            }
+            text(40, 785, 'PYRÉNÉES AUTO CLEAN', 16, true);
+            text(40, 765, 'Tél. 06.45.90.62.66', 10);
+            text(40, 750, 'contact.pyreneesautoclean@gmail.com', 10);
+            text(398, 785, 'DEVIS ESTIMATIF', 16, true);
+            text(398, 765, 'Date : ' + new Date().toLocaleDateString('fr-FR'));
+            rule(731);
+            let y = 704;
+            function paragraph(value, limit) {
+                const parts = value.trim().split(/\s+/u);
+                let line = '';
+                for (let word of parts) {
+                    if (line && line.length + word.length + 1 > limit) {
+                        text(40, y, line);
+                        y -= 16;
+                        line = '';
                     }
-                });
-
-                if (seatsCount > 0) {
-                    tbody.innerHTML += `<tr>
-                        <td style="padding: 8px; border: 1px solid #999;">Option : Shampoing injection-extraction siège(s) additionnel(s) (×${seatsCount})</td>
-                        <td style="padding: 8px; border: 1px solid #999; text-align: right;">${(seatsCount * 15).toFixed(2)} €</td>
-                    </tr>`;
+                    while (word.length > limit) {
+                        text(40, y, word.slice(0, limit));
+                        y -= 16;
+                        word = word.slice(limit);
+                    }
+                    line += (line ? ' ' : '') + word;
                 }
-            } else {
-                const hours = parseFloat(document.getElementById('multiHours').value) || 0;
-                const rate = parseFloat(document.getElementById('multiRate').value) || 0;
-                tbody.innerHTML += `<tr>
-                    <td style="padding: 8px; border: 1px solid #999;">Prestations Multiservices<br><small>Estimation indicative (${hours}h à ${rate}€/h)</small></td>
-                    <td style="padding: 8px; border: 1px solid #999; text-align: right;">${(hours * rate).toFixed(2)} €</td>
-                </tr>`;
+                text(40, y, line);
+                y -= 20;
             }
-
-            if (travelPrice > 0) {
-                tbody.innerHTML += `<tr>
-                    <td style="padding: 8px; border: 1px solid #999;">Frais de déplacement zone (Luchon / Moustajon)</td>
-                    <td style="padding: 8px; border: 1px solid #999; text-align: right;">${travelPrice.toFixed(2)} €</td>
-                </tr>`;
-            } else {
-                tbody.innerHTML += `<tr>
-                    <td style="padding: 8px; border: 1px solid #999;">Frais de déplacement zone (Zone Proche / Luchon)</td>
-                    <td style="padding: 8px; border: 1px solid #999; text-align: right;">Offerts</td>
-                </tr>`;
+            for (const field of lines.client) paragraph(field, 46);
+            y -= 16;
+            text(40, y, 'Désignation des prestations', 11, true);
+            text(455, y, 'Montant', 11, true);
+            rule(y - 10);
+            y -= 31;
+            for (const [label, amount] of lines.items) {
+                text(455, y, amount);
+                paragraph(label, 60);
+                rule(y + 9);
+                y -= 10;
             }
+            if (y < 132) throw new Error('Données trop longues pour une page');
+            text(310, y - 10, 'TOTAL ESTIMÉ : ' + lines.total, 14, true);
+            rule(102);
+            text(40, 82, 'EI — SIRET : 106 096 548 00016 — TVA non applicable, art. 293 B du CGI', 9);
+            text(40, 66, 'Ce document est une estimation générée par simulateur et ne constitue pas un devis final valant contrat ferme.', 9);
 
-            document.getElementById('pdf-total').innerText = `${total.toFixed(2)} €`;
+            const objects = [
+                '<< /Type /Catalog /Pages 2 0 R >>',
+                '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+                '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+                '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+                '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+                `<< /Length ${stream.length} >>\nstream\n${stream}endstream`
+            ];
+            let pdf = '%PDF-1.4\n';
+            let index = '0000000000 65535 f \n';
+            objects.forEach((object, i) => {
+                index += String(pdf.length).padStart(10, '0') + ' 00000 n \n';
+                pdf += `${i + 1} 0 obj\n${object}\nendobj\n`;
+            });
+            const count = objects.length + 1;
+            const offset = pdf.length;
+            pdf += `xref\n0 ${count}\n${index}trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`;
+            return new Blob([pdf], { type: 'application/pdf' });
+        }
 
-            const element = document.getElementById('pdf-template');
-            const opt = {
-                margin:       [10, 10, 10, 10],
-                filename:     `Devis_Estimatif_${last}_${first}.pdf`,
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
+        function generatePDF() {
+            try {
+                const value = id => document.getElementById(id).value.trim();
+                const first = value('clientFirstName') || 'Client';
+                const last = value('clientLastName') || 'Anonyme';
+                const plate = value('clientPlate').toUpperCase();
+                const client = ['Client : ' + first + ' ' + last];
+                if (plate) client.push('Immatriculation : ' + plate);
+                client.push("Lieu d’intervention / Déplacement : " + (value('cityInput') || 'Non renseigné'));
 
-            showToast("Génération du PDF...");
-            html2pdf().set(opt).from(element).save();
+                const money = n => Number(n).toFixed(2).replace('.', ',') + ' €';
+                const items = [];
+                if (currentTab === 'auto') {
+                    if (selectedForfaitName) items.push(['Forfait Nettoyage Habitacle — ' + selectedForfaitName, money(selectedForfaitPrice)]);
+                    if (selectedVehiclePrice || selectedForfaitName) {
+                        items.push(['Catégorie véhicule : ' + selectedVehicleName, selectedVehiclePrice ? money(selectedVehiclePrice) : 'Inclus']);
+                    }
+                    if (document.getElementById('option-lavage-ext').classList.contains('selected')) {
+                        items.push(['Lavage extérieur du véhicule', money(selectedVehicleName === 'Citadine' ? 35 : 45)]);
+                    }
+                    document.querySelectorAll('#options .radio-card.selected[data-price]').forEach(card => {
+                        items.push([card.querySelector('h3').textContent.trim(), money(card.dataset.price)]);
+                    });
+                    if (seatsCount) items.push(['Shampoing injection-extraction siège(s) (×' + seatsCount + ')', money(seatsCount * 15)]);
+                } else {
+                    const hours = parseFloat(value('multiHours')) || 0;
+                    const rate = parseFloat(value('multiRate')) || 0;
+                    items.push([`Prestations Multiservices (${hours} h à ${money(rate)}/h)`, money(hours * rate)]);
+                }
+                items.push(['Frais de déplacement', travelPrice ? money(travelPrice) : 'Offerts']);
+                const blob = createEstimatePdf({client, items, total: money(calculateCurrentTotal())});
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `Devis_Estimatif_${last}_${first}.pdf`.replace(/[\\/:*?"<>|]/g, '_');
+                link.target = '_blank';
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+                showToast('PDF créé');
+            } catch (error) {
+                console.error(error);
+                showToast('Échec du PDF. Vérifie la longueur des champs client.');
+            }
         }
     </script>
 </body>
