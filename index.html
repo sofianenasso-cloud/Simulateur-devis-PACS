@@ -4,7 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Pyrénées Auto Clean - Simulateur</title>
+    <link rel="preload" href="assets/montserrat-400.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="assets/montserrat-700.woff" as="font" type="font/woff" crossorigin>
     <style>
+        @font-face {
+            font-family: Montserrat;
+            src: url("assets/montserrat-400.woff") format("woff");
+            font-weight: 400;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: Montserrat;
+            src: url("assets/montserrat-700.woff") format("woff");
+            font-weight: 700;
+            font-display: swap;
+        }
         :root {
             --bg-body: #0d0d0d;
             --bg-panel: #171717;
@@ -21,7 +35,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: Montserrat, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -50,20 +64,8 @@
             gap: 15px;
         }
 
-        .logo-icon {
-            color: var(--accent);
-            font-size: 24px;
-        }
-
-        .logo-text h1 {
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .logo-text p {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
+        #brandLogo { display:block; width:90px; height:auto; }
+        .logo-area h1 { font-size:18px; font-weight:700; }
 
         .header-actions {
             display: flex;
@@ -91,7 +93,7 @@
         .drafts-menu {
             display: none;
             position: absolute;
-            top: 60px;
+            top: 100%;
             right: 30px;
             background-color: var(--bg-panel);
             border: 1px solid var(--border-color);
@@ -676,7 +678,7 @@
         }
         .recap-controls .btn {
             flex:1; width:auto; padding:12px 4px; text-decoration:none;
-            text-align:center; font:600 14px Arial,sans-serif;
+            text-align:center; font:600 14px Montserrat,Arial,sans-serif;
         }
         #saveImage, #closeRecap { background:#444; color:white; }
         #recapImage { display:block; width:100%; height:auto; -webkit-touch-callout:default; }
@@ -788,14 +790,14 @@
                 gap: 10px;
             }
 
-            .logo-icon { font-size: 20px; }
-            .logo-text h1 { font-size: 14px; }
-            .logo-text p { font-size: 10px; }
+            #brandLogo { width:clamp(62px, 19vw, 80px); }
+            .logo-area { gap:10px; }
+            .logo-area h1 { font-size:clamp(12px,3.7vw,14px); max-width:clamp(82px,26vw,110px); }
 
             .drafts-btn { font-size: 11px; padding: 7px 12px; }
 
             .drafts-menu {
-                top: 55px;
+                top: 100%;
                 right: 15px;
                 width: calc(100vw - 30px);
                 max-width: 320px;
@@ -919,11 +921,8 @@
 
     <header>
         <div class="logo-area">
-            <div class="logo-icon">▲</div>
-            <div class="logo-text">
-                <h1>Pyrénées Auto Clean</h1>
-                <p>Simulateur de devis téléphonique</p>
-            </div>
+            <img id="brandLogo" src="assets/pacs.png" width="384" height="422" alt="Pyrénées Auto Clean &amp; Services" fetchpriority="high">
+            <h1>Simulateur de devis</h1>
         </div>
         <div class="header-actions">
             <button class="drafts-btn" onclick="toggleDraftsMenu()">Brouillons (<span id="draft-count">0</span>)</button>
@@ -1794,7 +1793,7 @@
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
             const ink = '#171717', orange = '#f5a623';
-            const font = (size, weight) => { ctx.font = weight + ' ' + size + 'px Arial, sans-serif'; };
+            const font = (size, weight) => { ctx.font = weight + ' ' + size + 'px Montserrat, Arial, sans-serif'; };
             const ops = [];
             function label(str, x, y, size, weight = 400, color = ink, align = 'left') {
                 ops.push(() => {
@@ -1810,7 +1809,7 @@
                     ctx.fillRect(x, y, width, height);
                 });
             }
-            let y = 172;
+            let y = 196;
             function paragraph(str, x, width, size = 19) {
                 font(size, 400);
                 let line = '';
@@ -1829,13 +1828,23 @@
                 }
                 if (line) flush();
             }
-            box(0, 0, 540, 138, ink);
-            label('PYRÉNÉES AUTO CLEAN & SERVICES', 26, 35, 17, 700, orange);
-            label(data.date, 514, 35, 16, 400, '#ffffff', 'right');
-            label(data.title, 26, 80, 26, 700, '#ffffff');
-            label('Total estimé', 26, 111, 19, 400, '#ffffff');
-            label(data.total, 514, 103, 38, 700, orange, 'right');
-            box(0, 138, 540, 4, orange);
+            box(0, 0, 540, 158, ink);
+            if (brandLogo.naturalWidth) {
+                const w = 128 * brandLogo.naturalWidth / brandLogo.naturalHeight;
+                ops.push(() => ctx.drawImage(brandLogo, 24, 15, w, 128));
+            } else {
+                label('PYRÉNÉES', 24, 67, 19, 700, '#fff');
+                label('AUTO CLEAN', 24, 91, 17, 700, '#fff');
+                label('& SERVICES', 24, 113, 15, 700, orange);
+            }
+            box(164, 24, 1, 110, '#484848');
+            label(data.date, 188, 40, 16, 400, '#ddd');
+            label(data.title, 188, 78, 26, 700, '#fff');
+            label('Total estimé', 188, 125, 18, 400, '#fff');
+            font(36, 700);
+            const amountSize = Math.min(36, 36 * 193 / ctx.measureText(data.total).width);
+            label(data.total, 514, 126, amountSize, 700, orange, 'right');
+            box(0, 158, 540, 4, orange);
             for (const line of data.details) paragraph(line, 26, 488);
             if (data.details.length) y += 14;
             for (const [name, amount] of data.rows) {
@@ -1879,7 +1888,10 @@
         const hint = document.getElementById('recapHint');
         let currentImage;
 
-        function showEstimate() {
+        const brandLogo = document.getElementById('brandLogo');
+        let renderId = 0;
+        async function showEstimate() {
+            const id = ++renderId;
             const data = clientEstimate();
             recapText.textContent = ['Pyrénées Auto Clean & Services', data.date, data.title,
                 'Total estimé • ' + data.total, ...data.details, '',
@@ -1891,6 +1903,17 @@
             recap.showModal();
             recap.scrollTop = 0;
             try {
+                // Mesurer le texte seulement après chargement des deux graisses.
+                const assets = [
+                    document.fonts?.load('400 19px Montserrat'),
+                    document.fonts?.load('700 26px Montserrat'),
+                    brandLogo.decode?.()
+                ];
+                await Promise.race([
+                    Promise.allSettled(assets),
+                    new Promise(resolve => setTimeout(resolve, 3000))
+                ]);
+                if (id !== renderId || !recap.open) return;
                 const url = estimateCanvas(data).toDataURL('image/png');
                 if (!url.startsWith('data:image/png;base64,')) throw new Error('PNG indisponible');
                 preview.src = saveImage.href = url;
@@ -1919,6 +1942,7 @@
             }
         };
         recap.onclose = () => {
+            renderId++;
             currentImage = null;
             preview.removeAttribute('src');
             saveImage.removeAttribute('href');
